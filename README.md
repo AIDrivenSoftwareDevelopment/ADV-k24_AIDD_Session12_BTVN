@@ -1,7 +1,7 @@
 # Đặt phòng họp — Bản phát hành `v0.2`
 
-- **Bản chạy thật (Live URL):** *(đang cập nhật sau khi triển khai Railway)*
-- **Kiểm tra sức khỏe API:** `<LIVE_URL>/api/health`
+- **Bản chạy thật (Live URL):** https://aidd-s12-booking-v02.netlify.app
+- **Kiểm tra sức khỏe API:** https://aidd-s12-booking-v02.netlify.app/api/health
 - **Phiên bản:** `v0.2` (nâng cấp từ nền `v0.1` `starter-booking-app` theo quy trình Spec -> Plan -> TDD Red-Green -> Mutation Check -> Kiểm trình duyệt -> Phát hành).
 
 ## Tính năng bổ sung ở `v0.2`
