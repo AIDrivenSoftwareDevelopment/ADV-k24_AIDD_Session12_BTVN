@@ -1,0 +1,90 @@
+$ npm test
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (463.985ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (11.9165ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (23.0285ms)
+✔ hai lịch liền kề đều được nhận (24.4732ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (19.3043ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (11.3287ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (23.1561ms)
+✔ hủy lịch không tồn tại trả 404 (5.2007ms)
+✖ từ chối hủy lịch đã bắt đầu trong quá khứ (TC1) (484.6758ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:20:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:297:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+✖ từ chối hủy lịch tại đúng phút bắt đầu (TC1) (39.9952ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:39:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+✔ cho phép hủy lịch chưa bắt đầu và mở lại khung giờ (TC2) (39.8337ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1099.415
+
+✖ failing tests:
+
+test at tests\cancel-started.test.js:13:1
+✖ từ chối hủy lịch đã bắt đầu trong quá khứ (TC1) (484.6758ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:20:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:297:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+test at tests\cancel-started.test.js:27:1
+✖ từ chối hủy lịch tại đúng phút bắt đầu (TC1) (39.9952ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:39:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
