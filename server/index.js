@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {extname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generateWeeklyDates} from '../src/date.js';
-import {getCurrentDateTime, hasBookingStarted} from './cancel-policy.js';
+import {getCurrentDateTime, hasBookingStarted, validateCancellation} from './cancel-policy.js';
 import {db} from './db.js';
 
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
@@ -200,27 +200,35 @@ createServer(async (request, response) => {
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
 
     const now = getCurrentDateTime();
-    if (hasBookingStarted(existing, now)) {
-      return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu'});
+    const rejection = validateCancellation(existing, now);
+    if (rejection) {
+      return send(response, rejection.status, {error: rejection.error});
     }
 
     let cancelledIds = [];
     if (scope === 'following' && existing.seriesId) {
-      cancelledIds = db
-        .prepare("SELECT id FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
-        .all(existing.seriesId, existing.date)
+      const candidates = db
+        .prepare(
+          "SELECT id, date, start_time AS startTime FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC",
+        )
+        .all(existing.seriesId, existing.date);
+      cancelledIds = candidates
+        .filter((row) => !hasBookingStarted(row, now))
         .map((row) => row.id);
       if (cancelledIds.length > 0) {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE series_id = ? AND date >= ? AND status = 'booked'").run(
-          existing.seriesId,
-          existing.date,
-        );
+        const updateStmt = db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?");
+        db.exec('BEGIN');
+        try {
+          for (const id of cancelledIds) updateStmt.run(id);
+          db.exec('COMMIT');
+        } catch (error) {
+          db.exec('ROLLBACK');
+          throw error;
+        }
       }
     } else {
-      if (existing.status === 'booked') {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
-        cancelledIds = [bookingId];
-      }
+      db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
+      cancelledIds = [bookingId];
     }
 
     return send(response, 200, {ok: true, id: bookingId, status: 'cancelled', cancelledIds});

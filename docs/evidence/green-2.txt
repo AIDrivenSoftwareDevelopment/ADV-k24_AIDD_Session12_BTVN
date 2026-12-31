@@ -1,0 +1,31 @@
+$ npm test
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (798.1102ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (8.7758ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (16.3066ms)
+✔ hai lịch liền kề đều được nhận (17.7587ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (18.7509ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (12.5119ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (54.2265ms)
+✔ hủy lịch không tồn tại trả 404 (4.732ms)
+✔ từ chối hủy lại lịch đã hủy trước đó (TC3) (665.2053ms)
+✔ từ chối hủy chuỗi following từ buổi đã hủy, giữ nguyên các buổi sau (TC4) (35.6885ms)
+✔ từ chối hủy chuỗi following từ buổi đã bắt đầu, giữ nguyên các buổi tương lai (TC4) (18.3798ms)
+✔ cho phép hủy chuỗi following từ buổi tương lai đang đặt, chỉ hủy từ buổi đó trở đi (TC4) (26.495ms)
+✔ từ chối hủy lịch đã bắt đầu trong quá khứ (TC1) (611.5591ms)
+✔ từ chối hủy lịch tại đúng phút bắt đầu (TC1) (24.8285ms)
+✔ cho phép hủy lịch chưa bắt đầu và mở lại khung giờ (TC2) (36.9308ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1564.0477
+
+$ git diff -- tests/
+(trống)

@@ -31,3 +31,13 @@ export function hasBookingStarted(booking, now = getCurrentDateTime()) {
   if (!booking?.date || !booking?.startTime) return false;
   return `${booking.date}T${booking.startTime}` <= `${now.date}T${now.time}`;
 }
+
+export function validateCancellation(booking, now = getCurrentDateTime()) {
+  if (booking.status === 'cancelled') {
+    return {status: 409, error: 'Lịch này đã được hủy trước đó'};
+  }
+  if (hasBookingStarted(booking, now)) {
+    return {status: 409, error: 'Không thể hủy lịch đã bắt đầu'};
+  }
+  return null;
+}
