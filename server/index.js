@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {extname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generateWeeklyDates} from '../src/date.js';
+import {getCurrentDateTime, hasBookingStarted} from './cancel-policy.js';
 import {db} from './db.js';
 
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
@@ -193,8 +194,15 @@ createServer(async (request, response) => {
       if (parsed?.scope === 'following') scope = 'following';
     }
 
-    const existing = db.prepare('SELECT id, status, series_id AS seriesId, date FROM bookings WHERE id = ?').get(bookingId);
+    const existing = db
+      .prepare('SELECT id, status, series_id AS seriesId, date, start_time AS startTime FROM bookings WHERE id = ?')
+      .get(bookingId);
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
+
+    const now = getCurrentDateTime();
+    if (hasBookingStarted(existing, now)) {
+      return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu'});
+    }
 
     let cancelledIds = [];
     if (scope === 'following' && existing.seriesId) {
