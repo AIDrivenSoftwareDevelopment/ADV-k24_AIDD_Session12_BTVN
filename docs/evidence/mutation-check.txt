@@ -1,0 +1,248 @@
+# Thử test có bắt được lỗi không (cố ý bỏ quy tắc không hủy lịch đã bắt đầu trong server/cancel-policy.js, không commit)
+
+$ git diff -- server/cancel-policy.js
+diff --git a/server/cancel-policy.js b/server/cancel-policy.js
+index 527b47a..a5b9bc4 100644
+--- a/server/cancel-policy.js
++++ b/server/cancel-policy.js
+@@ -1,43 +1,40 @@
+-const DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh';
+-
+-export function getCurrentDateTime(nowIso = process.env.NOW_ISO) {
+-  if (typeof nowIso === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(nowIso.trim())) {
+-    const trimmed = nowIso.trim();
+-    return {
+-      date: trimmed.slice(0, 10),
+-      time: trimmed.slice(11, 16),
+-    };
+-  }
+-
+-  const now = nowIso ? new Date(nowIso) : new Date();
+-  const parts = new Intl.DateTimeFormat('en-CA', {
+-    timeZone: DEFAULT_TIMEZONE,
+-    year: 'numeric',
+-    month: '2-digit',
+-    day: '2-digit',
+-    hour: '2-digit',
+-    minute: '2-digit',
+-    hourCycle: 'h23',
+-  }).formatToParts(now);
+-
+-  const pick = (type) => parts.find((part) => part.type === type)?.value ?? '';
+-  return {
+-    date: `${pick('year')}-${pick('month')}-${pick('day')}`,
+-    time: `${pick('hour')}:${pick('minute')}`,
+-  };
+-}
+-
+-export function hasBookingStarted(booking, now = getCurrentDateTime()) {
+-  if (!booking?.date || !booking?.startTime) return false;
+-  return `${booking.date}T${booking.startTime}` <= `${now.date}T${now.time}`;
+-}
+-
+-export function validateCancellation(booking, now = getCurrentDateTime()) {
+-  if (booking.status === 'cancelled') {
+-    return {status: 409, error: 'Lịch này đã được hủy trước đó'};
+-  }
+-  if (hasBookingStarted(booking, now)) {
+-    return {status: 409, error: 'Không thể hủy lịch đã bắt đầu'};
+-  }
+-  return null;
+-}
++const DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh';
++
++export function getCurrentDateTime(nowIso = process.env.NOW_ISO) {
++  if (typeof nowIso === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(nowIso.trim())) {
++    const trimmed = nowIso.trim();
++    return {
++      date: trimmed.slice(0, 10),
++      time: trimmed.slice(11, 16),
++    };
++  }
++
++  const now = nowIso ? new Date(nowIso) : new Date();
++  const parts = new Intl.DateTimeFormat('en-CA', {
++    timeZone: DEFAULT_TIMEZONE,
++    year: 'numeric',
++    month: '2-digit',
++    day: '2-digit',
++    hour: '2-digit',
++    minute: '2-digit',
++    hourCycle: 'h23',
++  }).formatToParts(now);
++
++  const pick = (type) => parts.find((part) => part.type === type)?.value ?? '';
++  return {
++    date: `${pick('year')}-${pick('month')}-${pick('day')}`,
++    time: `${pick('hour')}:${pick('minute')}`,
++  };
++}
++
++export function hasBookingStarted(booking, now = getCurrentDateTime()) {
++  if (!booking?.date || !booking?.startTime) return false;
++  return `${booking.date}T${booking.startTime}` <= `${now.date}T${now.time}`;
++}
++
++export function validateCancellation(booking, now = getCurrentDateTime()) {
++  if (booking.status === 'cancelled') {
++    return {status: 409, error: 'Lịch này đã được hủy trước đó'};
++  }
++  return null;
++}
+
+$ npm test (khi bỏ quy tắc — kỳ vọng có test trượt)
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (591.2193ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (14.0471ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (26.4826ms)
+✔ hai lịch liền kề đều được nhận (22.9779ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (21.6813ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (12.9936ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (63.7ms)
+✔ hủy lịch không tồn tại trả 404 (5.0242ms)
+✔ từ chối hủy lại lịch đã hủy trước đó (TC3) (570.8041ms)
+✔ từ chối hủy chuỗi following từ buổi đã hủy, giữ nguyên các buổi sau (TC4) (41.7822ms)
+✖ từ chối hủy chuỗi following từ buổi đã bắt đầu, giữ nguyên các buổi tương lai (TC4) (21.5641ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-already-cancelled.test.js:69:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+✔ cho phép hủy chuỗi following từ buổi tương lai đang đặt, chỉ hủy từ buổi đó trở đi (TC4) (31.1399ms)
+✖ từ chối hủy lịch đã bắt đầu trong quá khứ (TC1) (695.1192ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:20:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:297:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+✖ từ chối hủy lịch tại đúng phút bắt đầu (TC1) (25.7954ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:39:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+✔ cho phép hủy lịch chưa bắt đầu và mở lại khung giờ (TC2) (41.1445ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 12
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1212.4746
+
+✖ failing tests:
+
+test at tests\cancel-already-cancelled.test.js:53:1
+✖ từ chối hủy chuỗi following từ buổi đã bắt đầu, giữ nguyên các buổi tương lai (TC4) (21.5641ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-already-cancelled.test.js:69:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+test at tests\cancel-started.test.js:13:1
+✖ từ chối hủy lịch đã bắt đầu trong quá khứ (TC1) (695.1192ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:20:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:297:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+test at tests\cancel-started.test.js:27:1
+✖ từ chối hủy lịch tại đúng phút bắt đầu (TC1) (25.7954ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/duyho/Downloads/AI_DRIVEN_BTVN/Session12/btvn-v0.2/tests/cancel-started.test.js:39:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual'
+  }
+
+$ git restore server/cancel-policy.js
+$ npm test (sau khi khôi phục — kỳ vọng xanh hết)
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (619.7176ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (6.741ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (44.609ms)
+✔ hai lịch liền kề đều được nhận (26.9582ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (23.697ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (11.4297ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (74.7897ms)
+✔ hủy lịch không tồn tại trả 404 (8.0603ms)
+✔ từ chối hủy lại lịch đã hủy trước đó (TC3) (981.3932ms)
+✔ từ chối hủy chuỗi following từ buổi đã hủy, giữ nguyên các buổi sau (TC4) (39.9668ms)
+✔ từ chối hủy chuỗi following từ buổi đã bắt đầu, giữ nguyên các buổi tương lai (TC4) (20.7528ms)
+✔ cho phép hủy chuỗi following từ buổi tương lai đang đặt, chỉ hủy từ buổi đó trở đi (TC4) (30.4564ms)
+✔ từ chối hủy lịch đã bắt đầu trong quá khứ (TC1) (657.8115ms)
+✔ từ chối hủy lịch tại đúng phút bắt đầu (TC1) (45.0473ms)
+✔ cho phép hủy lịch chưa bắt đầu và mở lại khung giờ (TC2) (42.2254ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1670.8491
